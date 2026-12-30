@@ -221,7 +221,8 @@ def _format_number(value: float) -> str:
         raise AbazithError("Cannot serialize a non-finite number")
     if value == 0:
         return "0"
-    return format(value, ".15g")
+    # Keep the shortest decimal that round-trips to the same float.
+    return repr(value).removesuffix(".0")
 
 
 def serialize(document: Document) -> str:
