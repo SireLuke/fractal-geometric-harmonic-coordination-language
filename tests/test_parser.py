@@ -39,6 +39,17 @@ class ParserConformanceTests(unittest.TestCase):
         self.assertLess(canonical.index("h:"), canonical.index("R:"))
         self.assertLess(canonical.index("meta note:"), canonical.index("meta source_kind:"))
 
+    def test_round_trip_preserves_full_float_precision(self):
+        for literal in ("1.2345678901234567", "1.0000000000000002",
+                        "5e-324", "1.7976931348623157e308"):
+            with self.subTest(literal=literal):
+                source = VALID.replace("h: 0.82", "h: " + literal)
+                source = source.replace("uncertainty 0.01", "uncertainty " + literal)
+                document = parse(source)
+                canonical = serialize(document)
+                self.assertEqual(parse(canonical), document)
+                self.assertEqual(serialize(parse(canonical)), canonical)
+
     def test_comments_and_whitespace_are_ignored(self):
         source = VALID.replace("language FGHCL.Abazith", "# header comment\nlanguage   FGHCL.Abazith")
         self.assertEqual(parse(source), parse(VALID))
